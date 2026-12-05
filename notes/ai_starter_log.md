@@ -9,3 +9,4 @@ Keep one row for every time you use AI help or adopt a starter-pack file.
 | 2026-12-05 | Day 3 (`loops.py`) | AI explained Day 3 `for`/`if` exercise and indentation from the roadmap | Created and typed `loops.py` myself, ran the AR 8–14 sweep with the 36 m Code C check, and committed | Y |
 | 2026-12-05 | Day 4 (`functions.py`) | AI provided `functions.py` (`span` and `chord` functions, reference check, and AR loop) and comment suggestions | Created and typed `functions.py` myself, added comments, and ran it | Y |
 | 2026-12-05 | Day 5 (`plot_chord.py`, `figures/chord.png`) | AI provided Day 5 NumPy/Matplotlib script structure with comments | Created and typed `plot_chord.py` myself, ran it, and generated `figures/chord.png` | Y |
+| 2026-12-05 | Day 6 (`notes/base_paper_numbers.md`) | AI created structured template for Day 6 base-paper numbers, summary, and questions | Reading Ziakos & Cini (2026), verifying numbers, and writing summary & 3 questions | Y |
