@@ -1,8 +1,8 @@
 # Base Paper Numbers Sheet — Ziakos & Cini (2026)
 
-## 1. Two-Sentence Summary (write in your own words after Pass 1)
-1. _What problem/wing box did they study and how did they optimize it?_
-2. _What were their main structural/surrogate findings?_
+## 1. Two-Sentence Summary (Ziakos & Cini, 2026)
+1. Ziakos and Cini (2026) built an automated parametric finite-element workflow to generate and optimize a composite transport wing box ($S = 160\text{ m}^2$, $AR = 10$, $TR = 0.6$) across 4 zones and 100 design variables under $+2.5g$/$-1g$ limit loads ($1.5\times$ ultimate), $\pm 3500\text{ }\mu\varepsilon$ strain limits, and buckling eigenvalues above $1.5$.
+2. For that fixed outer geometry they reported an optimized mass of about $12.6\text{–}12.8\text{ t}$ (best at 8 stringers and front spar at $15\%$ chord) and fitted a Random Forest surrogate ($\text{RMSE} = 0.081$) to capture mass trends.
 
 ---
 
