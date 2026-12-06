@@ -20,8 +20,13 @@ def schrenk_lift(g, W_total, n_load):
 
 
 def shear_moment(y, q, point_loads=()):
-    # Integrates net spanwise load from wingtip to root to get shear V(y) and bending moment M(y).
-    pass
+    """Compute shear V [N] and bending moment M [N m] by integrating from tip to root."""
+    yr, qr = y[::-1], q[::-1]                          # flip arrays so integration starts at the free tip (V=0, M=0)
+    V = cumulative_trapezoid(qr, x=-yr, initial=0.0)   # shear V(y) [N]; -yr increases positively from tip to root
+    for yp, Pp in point_loads:
+        V = V + Pp * (yp >= yr)                        # add point load Pp at stations inboard of yp
+    M = cumulative_trapezoid(V, x=-yr, initial=0.0)    # bending moment M(y) [N m] = integral of shear
+    return V[::-1], M[::-1]                            # flip back to root -> tip order
 
 
 def net_load_case(g, m_wing, n_factor, p=None):
@@ -36,15 +41,17 @@ def ultimate_loads(g, m_wing, p=None):
 
 if __name__ == "__main__":
     from geometry import wing_geometry
-    import starter.loads as starter_loads
 
-    g = wing_geometry()
-    W = 6000.0 * g["S"]                        # 1g weight [N] at WS = 6000 N/m^2
+    # 1. Uniform cantilever test (expect V[0] = 20000.0 N, M[0] = 200000.0 N m)
+    y_u = np.linspace(0, 20.0, 41)
+    V_u, M_u = shear_moment(y_u, np.full_like(y_u, 1000.0))
+    print("Uniform cantilever V[0], M[0]:", V_u[0], M_u[0])
 
-    my_lift = schrenk_lift(g, W, 1.0)
-    ref_lift = starter_loads.schrenk_lift(g, W, 1.0)
-
-    print("Max diff vs starter:", np.max(np.abs(my_lift - ref_lift)))
-    total_lift = 2 * trapezoid(my_lift, g["y"])
-    rel_err = abs(total_lift - W) / W * 100
-    print(f"Integrated lift: {total_lift:.1f} N vs W = {W:.1f} N (error: {rel_err:.3f}%)")
+    # 2. Elliptic root moment test (expect ~0.997 at 40 stations, ~0.9999 at 400)
+    for n in (40, 400):
+        g = wing_geometry(n=n)
+        s, b, W = g["s"], g["b"], 6000.0 * g["S"]
+        q_ell = (4 * W / (np.pi * b)) * np.sqrt(np.clip(1 - (g["y"] / s) ** 2, 0, None))
+        _, M_ell = shear_moment(g["y"], q_ell)
+        exact = 4 * (W / 2) * s / (3 * np.pi)
+        print(f"Elliptic ratio (n={n}): {M_ell[0] / exact:.4f}")
