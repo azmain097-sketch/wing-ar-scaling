@@ -1,6 +1,19 @@
 import numpy as np
 from scipy.integrate import trapezoid, cumulative_trapezoid
 
+G = 9.81  # gravitational acceleration [m/s^2]
+
+# Placeholder load assumptions (see notes/assumptions.md for sources)
+DEFAULT_LOADS = dict(
+    WS=6000.0,            # wing loading MTOW * g / S [N/m^2]
+    fuel_frac=0.20,       # fuel mass in wing box / MTOW (both wings)
+    fuel_span_frac=0.70,  # outer end of fuel tank as fraction of semi-span
+    te_frac=0.03,         # trailing-edge + high-lift mass / MTOW (both wings)
+    turboprop_mass=1500.0, turboprop_pos=0.30,              # inboard engine mass [kg] and y/s
+    motor_mass=200.0, n_motors=5, motor_pos=(0.45, 0.95),   # outboard motors per semi-wing
+    n_limit_pos=2.5, n_limit_neg=-1.0, ult=1.5,             # limit load factors and ultimate factor
+)
+
 
 def schrenk_lift(g, W_total, n_load):
     """Compute spanwise lift per unit span [N/m] using Schrenk's approximation."""
@@ -30,13 +43,39 @@ def shear_moment(y, q, point_loads=()):
 
 
 def net_load_case(g, m_wing, n_factor, p=None):
-    # Subtracts structure, fuel, trailing-edge, and engine weights from lift, then computes V and M.
-    pass
+    """Compute shear V(y) and moment M(y) at load factor n_factor for wing mass m_wing [kg]."""
+    p = {**DEFAULT_LOADS, **(p or {})}             # start with defaults, override any keys in p
+    y, c, s, S = g["y"], g["c"], g["s"], g["S"]
+
+    W = p["WS"] * S                                # total aircraft weight [N]
+    mtow = W / G                                   # MTOW [kg]
+
+    # 1g upward lift and downward distributed weights (weight relief reduces bending)
+    lift1 = schrenk_lift(g, W, 1.0)                # 1g upward lift [N/m]
+    w_struct = m_wing * G * c / S                  # wing-box structure weight [N/m]
+    w_te = p["te_frac"] * mtow * G * c / S         # trailing-edge/high-lift weight [N/m]
+
+    # Fuel carried inside wing box out to fuel_span_frac * s, proportional to c^2 (box area)
+    c2 = np.where(y <= p["fuel_span_frac"] * s, c**2, 0.0)
+    w_fuel = (p["fuel_frac"] * mtow / 2) * G * c2 / trapezoid(c2, y)
+
+    # Scale net distributed load (upward lift minus downward weights) by load factor
+    q = n_factor * (lift1 - w_struct - w_te - w_fuel)
+
+    # Downward point loads from inboard turboprop + evenly spaced outboard motors
+    pts = [(p["turboprop_pos"] * s, -n_factor * p["turboprop_mass"] * G)]
+    for yp in np.linspace(p["motor_pos"][0], p["motor_pos"][1], int(p["n_motors"])):
+        pts.append((yp * s, -n_factor * p["motor_mass"] * G))
+
+    return shear_moment(y, q, pts)
 
 
 def ultimate_loads(g, m_wing, p=None):
-    # Takes the worst absolute V and M envelope across +2.5g and -1.0g limit cases scaled by 1.5.
-    pass
+    """Return worst-case |V(y)| and |M(y)| envelope across +2.5g and -1.0g times 1.5."""
+    pp = {**DEFAULT_LOADS, **(p or {})}
+    Vp, Mp = net_load_case(g, m_wing, pp["n_limit_pos"] * pp["ult"], pp)
+    Vn, Mn = net_load_case(g, m_wing, pp["n_limit_neg"] * pp["ult"], pp)
+    return np.maximum(np.abs(Vp), np.abs(Vn)), np.maximum(np.abs(Mp), np.abs(Mn))
 
 
 if __name__ == "__main__":
