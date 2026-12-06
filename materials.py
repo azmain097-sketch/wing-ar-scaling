@@ -29,5 +29,22 @@ def smeared_Q(f0=0.5, f45=0.4, f90=0.1):
     return f0 * qbar(0) + f45 * 0.5 * (qbar(45) + qbar(-45)) + f90 * qbar(90)
 
 
+def laminate_props(f=(0.5, 0.4, 0.1)):
+    """Return smeared Q, engineering moduli (Ex, Ey, Gxy), and skin-buckling constant K."""
+    Q = smeared_Q(*f)
+    a = np.linalg.inv(Q)  # compliance matrix: 1/a_ii gives effective laminate engineering moduli
+    # Simply supported long orthotropic plate buckling constant: N_cr = K * t^3 / p^2
+    K = (2 * np.pi**2 / 12.0) * (np.sqrt(Q[0, 0] * Q[1, 1]) + Q[0, 1] + 2 * Q[2, 2])
+    return dict(Q=Q, Ex=1 / a[0, 0], Ey=1 / a[1, 1], Gxy=1 / a[2, 2], K=K)
+
+
+def skin_buckling_Ncr(t, p, props):
+    """Return critical compressive buckling load N_cr [N/m] for skin thickness t and stringer pitch p [m]."""
+    return props["K"] * t**3 / p**2
+
+
 if __name__ == "__main__":
-    print(f"Qbar_11 (0 deg) = {qbar(0)[0, 0] / 1e9:.2f} GPa")  # expect ~159.4 GPa
+    print(f"Qbar_11 (0 deg) = {qbar(0)[0, 0] / 1e9:.2f} GPa")
+    for name, mix in [("50/40/10", (0.5, 0.4, 0.1)), ("60/30/10", (0.6, 0.3, 0.1))]:
+        pr = laminate_props(mix)
+        print(f"{name}: Ex={pr['Ex']/1e9:.2f} GPa, Ey={pr['Ey']/1e9:.2f} GPa, Gxy={pr['Gxy']/1e9:.2f} GPa")
