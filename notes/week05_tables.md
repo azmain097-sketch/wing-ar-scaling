@@ -30,3 +30,30 @@ Base paper (Ziakos & Cini, 2026) used **4 optimisation zones**.
 ### Conclusion
 - **Why more zones reduce mass:** Inside each zone, `_zone_max` forces every station to use the **maximum** ply count needed at the inboard edge of that zone. With `n_zones = 1`, the thick root laminate is carried all the way to the wingtip (`7.71 t`). Splitting the wing into `4`, `8`, or `40` zones lets outboard sections step down closer to the local load envelope, cutting unnecessary "stair-step" material (`4.92 t` $\to$ `4.50 t` $\to$ `3.70 t`).
 - **Why keep `n_zones = 4`:** It matches the base paper's 4 optimisation zones and reflects real composite manufacturing limits on ply drop-offs and tooling.
+
+---
+
+## Day 32 – Stringer Count Scan at $AR = 10$ ($N = 6\text{ to }20$)
+Figure: `figures/stringer_scan_AR10.png`.
+
+| $N$ (per cover) | Mass [kg] | Difference vs min (`N = 8`) |
+| --- | --- | --- |
+| `6` | `5074.22` | `+3.05%` |
+| `7` | `4959.57` | `+0.72%` |
+| **`8` ($N^*$)** | **`4923.92`** | **`0.00%`** |
+| `9` | `5057.88` | `+2.72%` |
+| `10` | `5257.78` | `+6.78%` |
+| `11` | `5220.88` | `+6.03%` |
+| `12` | `5222.87` | `+6.07%` |
+| `13` | `5282.73` | `+7.29%` |
+| `14` | `5075.67` | `+3.08%` |
+| `15` | `4975.80` | `+1.05%` |
+| `16` | `5214.25` | `+5.90%` |
+| `17` | `5305.95` | `+7.76%` |
+| `18` | `5244.10` | `+6.50%` |
+| `19` | `5427.29` | `+10.22%` |
+| `20` | `5523.29` | `+12.17%` |
+
+### Note on flatness, noise, and comparison with Ziakos & Cini (2026)
+- **Flat, multi-modal curve:** At $AR = 10$, the lightest design is $N^* = 8$ (`4923.92 kg`), matching the base paper's optimum of **8 stringers per cover** (tested across `{5, 8, 11, 15}` T-stringers per cover in Ziakos & Cini, 2026). However, the curve is flat and jagged: $N = 7$ (`+0.72%`) and $N = 15$ (`+1.05%`) are within roughly $1\%$ of $N = 8$, with a second dip between $N = 13$ and $N = 15$.
+- **Why it happens:** Discrete $0.181\text{ mm}$ ply rounding combined with `_zone_max` across 4 spanwise zones creates stair-step jumps in mass, so small changes in geometry can flip $N^*$ between `~7–9` and `~14–15`. This explains why $N^*$ is noisy across designs and should be reported with uncertainty rather than as a sharp single optimum.
