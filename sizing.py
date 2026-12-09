@@ -105,3 +105,54 @@ def wing_mass_given_loads(g, V, M, N, par, pr):
     at_min = (n_s_req <= par["n_min"]).astype(float)
     f_min = trapezoid(w * at_min, y) / trapezoid(w, y)
     return m_tot, f_min, parts
+
+
+def size_wing(AR, TR, tc, S=160.0, **overrides):
+    """Size wing box for (AR, TR, tc): converge weight relief, then scan stringer counts."""
+    par = {**DEFAULTS, **overrides}
+    pr = mat.laminate_props(par["f"])
+    g = wing_geometry(
+        S=S, AR=AR, TR=TR, tc=tc,
+        x_fs=par["x_fs"], x_rs=par["x_rs"], k_h=par["k_h"], n=par["n_stations"],
+    )
+    WS = {**ld.DEFAULT_LOADS, **par["loads"]}["WS"]
+    mtow = WS * S / ld.G
+
+    # Step 1: converge wing-weight relief using fixed N0 = 10 stringers (avoids flip-flopping)
+    N0 = 10
+    m_wing = 0.12 * mtow
+    converged = False
+    for it in range(60):
+        V, M = ld.ultimate_loads(g, m_wing, par["loads"])
+        m_tot, _, _ = wing_mass_given_loads(g, V, M, N0, par, pr)
+        new_mass = 2 * trapezoid(m_tot, g["y"]) * par["kappa"]
+        if abs(new_mass - m_wing) / m_wing < 0.01:
+            converged = True
+            m_wing = new_mass
+            break
+        m_wing = 0.7 * m_wing + 0.3 * new_mass     # damped update since plies step discretely
+
+    # Step 2: scan N_range at converged loads and keep the lightest wing -> N_star
+    V, M = ld.ultimate_loads(g, m_wing, par["loads"])
+    best = None
+    for N in par["N_range"]:
+        m_tot, f_min, parts = wing_mass_given_loads(g, V, M, N, par, pr)
+        semi = trapezoid(m_tot, g["y"])
+        if best is None or semi < best[0]:
+            best = (semi, N, f_min, parts)
+
+    return dict(
+        mass=2 * best[0] * par["kappa"],
+        N_star=best[1],
+        f_min=best[2],
+        converged=converged,
+        iterations=it + 1,
+        breakdown={k: 2 * par["kappa"] * trapezoid(v, g["y"]) for k, v in best[3].items()},
+    )
+
+
+if __name__ == "__main__":
+    import time
+    t0 = time.perf_counter()
+    r = size_wing(10, 0.6, 0.12)
+    print(r, f"\n{time.perf_counter() - t0:.2f} s")
