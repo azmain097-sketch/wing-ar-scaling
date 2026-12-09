@@ -1,0 +1,17 @@
+# Method D: Calibration ($\kappa$) and Summary of Assumptions
+
+## D.1 Single-Point Calibration Multiplier ($\kappa$)
+Running the uncalibrated reduced-order primary wing-box tool ($\kappa = 1.0$) on the Ziakos & Cini (2026) reference planform ($S = 160\text{ m}^2$, $AR = 10$, $TR = 0.6$, $t/c = 0.12$) gives a total structural mass of `4923.92 kg` (`4.924 t`), compared with approximately `12.6–12.8 t` (`~12.7 t`) reported for the full finite-element composite wing model in the base paper. Taking the direct ratio gives:
+$$\kappa = \frac{12.7\text{ t}}{4.924\text{ t}} = 2.5792 \approx \mathbf{2.6}$$
+
+To avoid overfitting, we freeze a single global scalar multiplier **`KAPPA = 2.6`** rather than tuning multiple structural parameters against one literature point. Because `kappa` rescales `m_wing` inside the structural weight-relief loop of `size_wing`, increasing $\kappa$ from $1.0$ to $2.6$ increases downward inertial relief slightly, so the converged $AR = 10$ reference mass settles at `11.67 t` (`N* = 9`, `f_min = 0.0491`), whereas `kappa = 2.8` yields `12.58 t` (`N* = 7`, `f_min = 0.0292`). Importantly, rescaling by $\kappa$ barely alters the optimal stringer count (`N* = 6–13`) or minimum-gauge share (`f_min = 2.9–6.9%`), as any shifts stay within discrete ply-step noise.
+
+## D.2 Physical Meaning of $\kappa$ and Parameter Check
+The `~2.6` factor reflects structural scope rather than a single mis-tuned parameter. Changing individual load or geometry assumptions within realistic transport ranges at $AR = 10$ ($\kappa = 1.0$) only increases uncalibrated mass modestly: raising wing loading (`WS = 6500 N/m²`) gives `5.294 t` ($\kappa = 2.40$), halving fuel relief (`fuel_frac = 0.10`) gives `5.212 t` ($\kappa = 2.44$), reducing box depth (`k_h = 0.8`) gives `5.418 t` ($\kappa = 2.34$), and thinning the airfoil (`t/c = 0.10`) gives `5.648 t` ($\kappa = 2.25$). Even pushing all four simultaneously yields `6.930 t` ($\kappa = 1.83$). Thus, $\kappa = 2.6$ primarily accounts for components omitted from the primary wing box—leading/trailing edges, flaps, slats, fairings, joints, fasteners, cutouts, and non-optimum manufacturing allowances—and should be interpreted strictly as a single-point calibration, not validation against the base paper.
+
+## D.3 Summary of Grounded Inputs vs Placeholders
+Every parameter in `geometry.py`, `loads.py`, `materials.py`, and `sizing.py` is classified in `notes/assumptions.md`:
+- **Grounded in Ziakos & Cini (2026) / standards:** $S = 160\text{ m}^2$, front spar $0.15\,c$, IM7/8552 ply moduli and $t_{\text{ply}} = 0.181\text{ mm}$, Al 7010-T651 ribs, `n_zones = 4`, limit load factors $+2.5g / -1.0g$, $1.5\times$ ultimate factor, strain limit $\pm 3500\text{ }\mu\varepsilon$, and fuel span extent $0.70\,s$.
+- **Assumptions and placeholders (tested in Week 7 robustness):** `k_h = 0.9`, fixed wing loading `W/S = 6000 N/m²` (typical transport range `5500–6500 N/m²`), `fuel_frac = 0.20`, `te_frac = 0.03`, inboard/outboard engine masses and positions (`1500 kg` at `0.30 s`; `5 × 200 kg` over `0.45–0.95 s`), T-stringer dimensions (`hw = 50 mm, bf = 35 mm`), fixed `50/40/10` ply mix, `2 mm` smeared ribs (`0.75 m` pitch), and `n_min_st = 8`.
+
+Across `AR = 8–14` with `n_stations = 100` and `kappa = 2.6`, $f_{\min}$ falls smoothly overall with aspect ratio (`2.68% -> 1.14%` at `4` plies, `7.43% -> 2.68%` at `8` plies, `8.24% -> 5.03%` at `12` plies), showing that the `50%` boundary in the original RQ3 does not arise in this model and motivating a supervisor-agreed regime metric in Week 7.
