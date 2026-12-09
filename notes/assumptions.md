@@ -21,3 +21,6 @@ Track every modelling assumption and placeholder here (and its justification or 
 | `n_limit_pos` | `+2.5 g` | Positive limit manoeuvre load factor | Ziakos & Cini (2026) |
 | `n_limit_neg` | `-1.0 g` | Negative limit manoeuvre load factor | Ziakos & Cini (2026) |
 | `ult` | `1.5` | Ultimate-to-limit load multiplier | Ziakos & Cini (2026) / CS-25 |
+
+## Calibration (Week 6)
+- **Frozen global mass multiplier:** `KAPPA = 2.6` (from `12.7 t / 4.924 t = 2.58`; represents secondary structure, joints/fasteners, and non-optimum weight omitted from the primary wing box). Keep `DEFAULTS["kappa"] = 1.0` for unit tests and pass `kappa=2.6` for calibrated sweeps and dataset generation.
