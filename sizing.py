@@ -65,3 +65,43 @@ def size_covers(Nx, w, N, par, pr):
     if not np.all(np.isfinite(m_span[i, j])):
         raise ValueError("No feasible stringer design: enlarge hw/bf or allow more plies")
     return n_s[i, j], n_st[0, j]
+
+
+def wing_mass_given_loads(g, V, M, N, par, pr):
+    """Return (mass per unit span [kg/m], f_min, component breakdown dict) for N stringers."""
+    tply = mat.T_PLY
+    w, h, y = g["w"], g["h"], g["y"]
+
+    # Size upper/lower covers at each station, then take the max ply count inside each spanwise zone
+    Nx = M / (w * h)
+    n_s, n_st = size_covers(Nx, w, N, par, pr)
+    n_s_req = n_s.copy()                           # keep pre-zoning skin requirement for f_min
+    n_s = _zone_max(n_s, par["n_zones"])
+    n_st = _zone_max(n_st, par["n_zones"])
+    A_st = n_st * tply * (par["hw"] + par["bf"])
+    m_cov = 2 * mat.RHO_CFRP * (n_s * tply * w + N * A_st)
+
+    if par["simple"]:
+        # Plan B fallback: size covers only and add 30% for webs, caps, and ribs
+        m_tot = m_cov * (1 + par["simple_other_frac"])
+        parts = dict(covers=m_cov)
+    else:
+        # 2 spar webs share vertical shear V equally -> shear flow q_web = V / (2*h)
+        q_web = V / (2 * h)
+        t_web = q_web / (pr["Gxy"] * 2 * mat.EPS_ALLOW)  # shear strain limit gamma_allow = 2 * 3500 ue = 7000 ue
+        n_web = _zone_max(np.maximum(par["n_min"], np.ceil(t_web / tply - 1e-9)), par["n_zones"])
+        m_web = 2 * mat.RHO_CFRP * n_web * tply * h
+
+        # 4 spar caps modelled as fixed minimum-gauge strips (0.05 m wide, n_min plies)
+        m_cap = 4 * mat.RHO_CFRP * par["spar_cap_width"] * par["n_min"] * tply * np.ones_like(y)
+
+        # Aluminium ribs smeared along span using rib_area_factor * w * h / rib_pitch
+        m_rib = mat.RHO_AL * par["t_rib"] * par["rib_area_factor"] * w * h / par["rib_pitch"]
+
+        m_tot = m_cov + m_web + m_cap + m_rib
+        parts = dict(covers=m_cov, webs=m_web, caps=m_cap, ribs=m_rib)
+
+    # f_min: share of cover area governed by min gauge BEFORE zoning (avoids 4 zones hiding light tips)
+    at_min = (n_s_req <= par["n_min"]).astype(float)
+    f_min = trapezoid(w * at_min, y) / trapezoid(w, y)
+    return m_tot, f_min, parts
