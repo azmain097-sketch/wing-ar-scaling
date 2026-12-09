@@ -8,8 +8,8 @@
 ---
 
 ## Running Limitations List
-1. **No spar-web shear buckling check:** Web thickness is checked only for shear strain (`7000 με`), ignoring diagonal-tension / plate shear buckling of tall or thin webs.
-2. **No stringer flange crippling check:** T-stringers check only global Euler column buckling over the rib pitch, omitting local crippling of the free flange (`bf`) and web (`hw`).
+1. **No spar-web shear buckling check (not implemented):** Web thickness is checked only for shear strain (`7000 με`), ignoring diagonal-tension / plate shear buckling of tall or thin webs.
+2. **No stringer flange crippling check (not implemented):** T-stringers check only global Euler column buckling over the rib pitch, omitting local crippling of the free flange (`bf`) and web (`hw`).
 3. **No torsion or twisting loads:** Wing-box shear flows from aerodynamic pitching moment or engine/aileron torque, and torsional stiffness / divergence / flutter constraints, are omitted.
 4. **Fixed stringer cross-section:** T-stringer dimensions (`hw = 50 mm`, `bf = 35 mm`) are placeholders held fixed across all aspect ratios and stations rather than being co-optimised.
 5. **Smeared laminate ignoring stacking sequence:** Skins, stringers, and webs share the same thickness-averaged `50/40/10` IM7/8552 properties; ply drop-off rules, stacking-order bending stiffness $[D]$, and manufacturing symmetry constraints are omitted.

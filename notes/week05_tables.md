@@ -57,3 +57,17 @@ Figure: `figures/stringer_scan_AR10.png`.
 ### Note on flatness, noise, and comparison with Ziakos & Cini (2026)
 - **Flat, multi-modal curve:** At $AR = 10$, the lightest design is $N^* = 8$ (`4923.92 kg`), matching the base paper's optimum of **8 stringers per cover** (tested across `{5, 8, 11, 15}` T-stringers per cover in Ziakos & Cini, 2026). However, the curve is flat and jagged: $N = 7$ (`+0.72%`) and $N = 15$ (`+1.05%`) are within roughly $1\%$ of $N = 8$, with a second dip between $N = 13$ and $N = 15$.
 - **Why it happens:** Discrete $0.181\text{ mm}$ ply rounding combined with `_zone_max` across 4 spanwise zones creates stair-step jumps in mass, so small changes in geometry can flip $N^*$ between `~7–9` and `~14–15`. This explains why $N^*$ is noisy across designs and should be reported with uncertainty rather than as a sharp single optimum.
+
+---
+
+## Day 33 – Extension (c): Two T-Stringer Shapes Compared (`AR = 8–14`, `TR = 0.6`, `t/c = 0.12`)
+Script: `extension_stringer_shapes_day33.py` comparing Baseline (`hw = 50 mm, bf = 35 mm`) vs Larger (`hw = 65 mm, bf = 45 mm`).
+
+| $AR$ | Baseline mass [kg] ($N^*$, $f_{\min}$) | Larger mass [kg] ($N^*$, $f_{\min}$) | Mass diff |
+| --- | --- | --- | --- |
+| `8` | `3929.33` (`10`, `0.0491`) | `3818.57` (`13`, `0.0693`) | `-2.82%` |
+| `10` | `4923.92` (`8`, `0.0292`) | `5181.62` (`9`, `0.0491`) | `+5.23%` |
+| `12` | `6179.91` (`10`, `0.0491`) | `6141.38` (`6`, `0.0292`) | `-0.62%` |
+| `14` | `7234.41` (`6`, `0.0292`) | `7383.85` (`9`, `0.0491`) | `+2.07%` |
+
+- **Takeaway:** Both shapes give the same overall mass scaling with $AR$ (`~3.8–3.9 t` at `AR = 8` to `~7.2–7.4 t` at `AR = 14`, within `-2.8%` to `+5.2%`), while discrete `8`-ply minimum stringer gauge and 4-zone rounding shift individual $N^*$ values between `6` and `13`.
