@@ -34,3 +34,22 @@ Saved to `tables/ar_sweep_day37.csv` by `sweep_ar_day37.py`.
 | All four combined | `6.930` | `1.83` |
 
 Even pushing all four assumptions simultaneously toward heavier designs leaves $\kappa \approx 1.83$, confirming that the $\sim 2.6$ gap is structural scope (primary box vs full wing mass), not a single mis-tuned parameter. We therefore **freeze $\kappa = 2.6$** and state it honestly.
+
+---
+
+## Day 39 – Minimum-Gauge Sensitivity (`n_min = 4, 8, 12` plies, `n_stations = 100`, `kappa = 2.6`)
+Saved to `tables/fmin_by_ar_gauge_day39.csv` by `sweep_gauge_day39.py`.
+
+| $AR$ | $f_{\min}$ (`4` plies) | $f_{\min}$ (`8` plies) | $f_{\min}$ (`12` plies) | $N^*$ (`4 / 8 / 12`) |
+| --- | --- | --- | --- | --- |
+| `8` | `0.0268` | `0.0743` | `0.0824` | `12 / 14 / 10` |
+| `9` | `0.0191` | `0.0582` | `0.0743` | `9 / 12 / 9` |
+| `10` | `0.0268` | `0.0582` | `0.0824` | `12 / 12 / 10` |
+| `11` | `0.0191` | `0.0424` | `0.0743` | `9 / 9 / 9` |
+| `12` | `0.0114` | `0.0346` | `0.0582` | `7 / 7 / 7` |
+| `13` | `0.0191` | `0.0268` | `0.0503` | `9 / 6 / 6` |
+| `14` | `0.0114` | `0.0268` | `0.0503` | `6 / 6 / 6` |
+
+### Note on small, noisy $f_{\min}$
+- **Small values:** Even at `12` plies, $f_{\min}$ is only `5.0–8.2%`; at the baseline `8` plies it drops from `7.43%` ($AR = 8$) to `2.68%` ($AR = 14$), and at `4` plies it is `1.1–2.7%`. The `50%` boundary in the proposal's RQ3 does not occur in this model—we must agree on an alternative regime metric with the supervisor in Week 7.
+- **Why $f_{\min}$ wiggles with $N^*$:** Notice how $f_{\min}$ at `4` plies bounces (`2.68% -> 1.91% -> 2.68% -> 1.91% -> 1.14% -> 1.91% -> 1.14%`) whenever $N^*$ shifts (`12 -> 9 -> 12 -> 9 -> 7 -> 9 -> 6`). When $N^*$ increases, more skin bays get narrower pitch $p = w / (N + 1)$, slightly expanding the min-gauge tip region by 1–2 stations on the 100-station grid (`~0.8%` steps).
