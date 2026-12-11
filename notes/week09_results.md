@@ -9,3 +9,19 @@ Model form: $\hat{y} = C \cdot AR^{a} \cdot TR^{b} \cdot (t/c)^{c}$ fitted on lo
 | **`mass` [kg]** | $350.2 \cdot AR^{1.034}\, TR^{0.335}\, (t/c)^{-0.635}$ | `0.995`, `1.1%` | `0.962`, `3.1%` | `0.929`, `1.9%` | `-0.442`, `9.3%` |
 | **`N_star`** | $326.8 \cdot AR^{-1.144}\, TR^{0.162}\, (t/c)^{0.414}$ | `0.582`, `11.2%` | `0.539`, `12.2%` | `-0.594`, `10.8%` | `-0.697`, `13.6%` |
 | **`f_min`** | $7.507 \cdot AR^{-1.282}\, TR^{0.493}\, (t/c)^{0.919}$ | `0.625`, `13.6%` | `0.636`, `13.4%` | `-0.005`, `12.9%` | `-0.422`, `17.4%` |
+
+---
+
+## Session 2 – Bootstrap 95% Confidence Intervals (`B = 2000`, `seed = 42`) and Interpretation
+Script: `bootstrap_w9s2.py`; saved to `tables/bootstrap_exponents_w9s2.csv`.
+
+| Target | $a$ ($AR$) `[95% CI]` | $b$ ($TR$) `[95% CI]` | $c$ ($t/c$) `[95% CI]` |
+| --- | --- | --- | --- |
+| **`mass`** | `1.034` `[1.017, 1.050]` | `0.335` `[0.321, 0.348]` | `-0.635` `[-0.660, -0.610]` |
+| **`N_star`** | `-1.144` `[-1.282, -0.997]` | `0.162` `[0.063, 0.270]` | `0.414` `[0.189, 0.639]` |
+| **`f_min`** | `-1.282` `[-1.439, -1.126]` | `0.493` `[0.370, 0.606]` | `0.919` `[0.662, 1.178]` |
+
+### Interpretation Paragraph
+Within this reduced-order model (`S = 160 m²`, `n_min = 8`, `KAPPA = 2.6`), structural **mass** is captured smoothly and tightly by a simple three-parameter power law ($R^2 = 0.995$, $\text{MAPE} = 1.1\%$ on hold-out; $R^2 = 0.929$, $\text{MAPE} = 1.9\%$ when extrapolating beyond $AR = 12$, where the Random Forest collapses to $R^2 = -0.442$). Its bootstrap exponents are narrow and physically transparent: mass grows slightly faster than linearly with aspect ratio ($a = 1.034\ [1.017, 1.050]$) as span and root bending moment rise, increases with higher taper ratio ($b = 0.335$) because wider outboard chords carry load farther outboard, and drops with thicker aerofoils ($c = -0.635$) because deeper wing boxes reduce cover running loads $N_x = M / (w \cdot h)$.
+
+By contrast, **$N_{\text{star}}$** ($R^2 = 0.582$, $\text{MAPE} = 11.2\%$) and **$f_{\min}$** ($R^2 = 0.625$, $\text{MAPE} = 13.6\%$) fit much more noisily—neither meeting the proposal's $R^2 \ge 0.95$ target, and Random Forest fares no better ($R^2 = 0.539$ and $0.636$). Two model mechanisms explain why: (1) the stringer-count objective is flat and multi-modal (differences between $N = 7\text{–}15$ are only a few percent), so discrete $0.181\text{ mm}$ ply steps and 4-zone maxing cause $N^*$ to jump abruptly across integer counts (`6–17`), and (2) $f_{\min}$ is small (`2.0–8.9%`) and discretised onto `100` spanwise stations while jumping whenever $N^*$ shifts skin bay pitch $p = w / (N + 1)$. Even so, all bootstrap confidence intervals stay strictly away from zero, establishing two clear qualitative trends: both $N^*$ ($a = -1.144\ [-1.282, -0.997]$) and $f_{\min}$ ($a = -1.282\ [-1.439, -1.126]$) fall as $AR$ increases—because narrower, thicker-skinned high-$AR$ wing boxes need fewer stringers to resist buckling and carry load farther toward the tip, leaving less skin at minimum gauge.
