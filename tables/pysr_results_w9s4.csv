@@ -1,0 +1,4 @@
+target,complexity,log_equation,holdout_R2,holdout_MAPE_pct,extrap_R2,extrap_MAPE_pct
+mass,7,ln_AR - ln_TR/ln_tc + 7.3973083,0.8836,5.14,0.7761,3.63
+N_star,3,4.4363923 - ln_AR,0.52,12.9,0.0048,9.12
+f_min,7,-ln_AR + ln_TR*(ln_TR - ln_tc),0.6313,12.48,0.243,12.25

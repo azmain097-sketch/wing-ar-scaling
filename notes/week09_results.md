@@ -40,3 +40,16 @@ Raymer transport basis: $AR^{0.50} (1 + TR)^{0.10} (t/c)^{-0.30}$, recalibrated 
 | **Raymer ($C + AR$ exponent)** | $C=507.9$, $a=1.047$ | `0.8909` | `5.11%` | `0.5244` | `5.44%` |
 
 - **Benchmark takeaway:** Recalibrating only Raymer's constant keeps its shallow handbook $AR^{0.50}$ slope, giving `9.07%` hold-out MAPE and `-1.5185` $R^2$ above $AR = 12$. Tuning Raymer's $AR$ exponent recovers $a = 1.047$ (`5.11%` MAPE), yet the full 3-parameter power law still cuts error almost five-fold (`1.07%` hold-out, `1.90%` extrapolation) because it captures the stronger box-depth sensitivity $(t/c)^{-0.635}$ and taper dependence $TR^{0.335}$.
+
+---
+
+## Session 4 – PySR Symbolic Regression on Logarithms (`maxsize = 10`)
+Script: `fit_pysr_w9s4.py` (`pysr 2.7.3` / `SymbolicRegression.jl 2.7.2`, `niterations = 50`, `random_state = 42`); saved to `tables/pysr_results_w9s4.csv`.
+
+| Target | Best PySR equation (`maxsize = 10`, on $\ln$ inputs) | Complexity | Hold-out $R^2$, MAPE | `AR > 12` $R^2$, MAPE |
+| --- | --- | --- | --- | --- |
+| **`mass` [kg]** | $\ln(\text{mass}) = \ln(AR) - \dfrac{\ln(TR)}{\ln(t/c)} + 7.397$ | `7` | `0.884`, `5.1%` | `0.776`, `3.6%` |
+| **`N_star`** | $\ln(N^*) = 4.436 - \ln(AR)\ \ (\approx 84.5 / AR)$ | `3` | `0.520`, `12.9%` | `0.005`, `9.1%` |
+| **`f_min`** | $\ln(f_{\min}) = -\ln(AR) + \ln(TR)\,(\ln(TR) - \ln(t/c))$ | `7` | `0.631`, `12.5%` | `0.243`, `12.3%` |
+
+- **Takeaway:** PySR installed and converged without error. Because a full 3-variable affine log-linear combination needs complexity `13`, the `maxsize = 10` cap keeps `mass` simpler (`complexity = 7`, `5.1%` MAPE) than the 3-parameter power law (`1.1%` MAPE), so the Tier-1 power law remains preferred for `mass`. Meanwhile, PySR yields ultra-compact formulas for $N^*$ ($84.5 / AR$, `complexity = 3`, improving `AR > 12` extrapolation MAPE to `9.1%`) and $f_{\min}$ (`R² = 0.631` hold-out, `R² = 0.243` extrapolation).
