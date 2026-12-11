@@ -1,0 +1,9 @@
+split,method,params,R2,MAPE_pct
+Hold-out (80/20),Power law (3-param),"C=350.2, a=1.034",0.9948,1.07
+Hold-out (80/20),Random Forest (300 trees),non-parametric,0.9622,3.1
+Hold-out (80/20),Raymer (constant only),"C=1874.2, a=0.500",0.6932,9.07
+Hold-out (80/20),Raymer (C + AR exponent),"C=507.9, a=1.047",0.8909,5.11
+Extrap (AR > 12),Power law (3-param),"C=317.8, a=1.069",0.9292,1.9
+Extrap (AR > 12),Random Forest (300 trees),non-parametric,-0.4418,9.31
+Extrap (AR > 12),Raymer (constant only),"C=1787.2, a=0.500",-1.5185,12.61
+Extrap (AR > 12),Raymer (C + AR exponent),"C=437.9, a=1.113",0.5244,5.44

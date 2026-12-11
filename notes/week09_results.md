@@ -25,3 +25,18 @@ Script: `bootstrap_w9s2.py`; saved to `tables/bootstrap_exponents_w9s2.csv`.
 Within this reduced-order model (`S = 160 m²`, `n_min = 8`, `KAPPA = 2.6`), structural **mass** is captured smoothly and tightly by a simple three-parameter power law ($R^2 = 0.995$, $\text{MAPE} = 1.1\%$ on hold-out; $R^2 = 0.929$, $\text{MAPE} = 1.9\%$ when extrapolating beyond $AR = 12$, where the Random Forest collapses to $R^2 = -0.442$). Its bootstrap exponents are narrow and physically transparent: mass grows slightly faster than linearly with aspect ratio ($a = 1.034\ [1.017, 1.050]$) as span and root bending moment rise, increases with higher taper ratio ($b = 0.335$) because wider outboard chords carry load farther outboard, and drops with thicker aerofoils ($c = -0.635$) because deeper wing boxes reduce cover running loads $N_x = M / (w \cdot h)$.
 
 By contrast, **$N_{\text{star}}$** ($R^2 = 0.582$, $\text{MAPE} = 11.2\%$) and **$f_{\min}$** ($R^2 = 0.625$, $\text{MAPE} = 13.6\%$) fit much more noisily—neither meeting the proposal's $R^2 \ge 0.95$ target, and Random Forest fares no better ($R^2 = 0.539$ and $0.636$). Two model mechanisms explain why: (1) the stringer-count objective is flat and multi-modal (differences between $N = 7\text{–}15$ are only a few percent), so discrete $0.181\text{ mm}$ ply steps and 4-zone maxing cause $N^*$ to jump abruptly across integer counts (`6–17`), and (2) $f_{\min}$ is small (`2.0–8.9%`) and discretised onto `100` spanwise stations while jumping whenever $N^*$ shifts skin bay pitch $p = w / (N + 1)$. Even so, all bootstrap confidence intervals stay strictly away from zero, establishing two clear qualitative trends: both $N^*$ ($a = -1.144\ [-1.282, -0.997]$) and $f_{\min}$ ($a = -1.282\ [-1.439, -1.126]$) fall as $AR$ increases—because narrower, thicker-skinned high-$AR$ wing boxes need fewer stringers to resist buckling and carry load farther toward the tip, leaving less skin at minimum gauge.
+
+---
+
+## Session 3 – Three-Method Mass Benchmark (`Power Law` vs `Random Forest` vs `Recalibrated Raymer`)
+Script: `benchmark_raymer_w9s3.py`; saved to `tables/benchmark_mass_w9s3.csv`.
+Raymer transport basis: $AR^{0.50} (1 + TR)^{0.10} (t/c)^{-0.30}$, recalibrated on the training split (either constant $C$ only, or $C$ plus the $AR$ exponent $a$).
+
+| Method (`mass`) | Fitted parameters (hold-out train) | Hold-out $R^2$ | Hold-out MAPE | `AR > 12` $R^2$ | `AR > 12` MAPE |
+| --- | --- | --- | --- | --- | --- |
+| **Power law (3-param)** | $C=350.2$, $a=1.034$, $b=0.335$, $c=-0.635$ | **`0.9948`** | **`1.07%`** | **`0.9292`** | **`1.90%`** |
+| **Random Forest (300 trees)** | non-parametric | `0.9622` | `3.10%` | `-0.4418` | `9.31%` |
+| **Raymer (constant only)** | $C=1874.2$, fixed $a=0.500$ | `0.6932` | `9.07%` | `-1.5185` | `12.61%` |
+| **Raymer ($C + AR$ exponent)** | $C=507.9$, $a=1.047$ | `0.8909` | `5.11%` | `0.5244` | `5.44%` |
+
+- **Benchmark takeaway:** Recalibrating only Raymer's constant keeps its shallow handbook $AR^{0.50}$ slope, giving `9.07%` hold-out MAPE and `-1.5185` $R^2$ above $AR = 12$. Tuning Raymer's $AR$ exponent recovers $a = 1.047$ (`5.11%` MAPE), yet the full 3-parameter power law still cuts error almost five-fold (`1.07%` hold-out, `1.90%` extrapolation) because it captures the stronger box-depth sensitivity $(t/c)^{-0.635}$ and taper dependence $TR^{0.335}$.
