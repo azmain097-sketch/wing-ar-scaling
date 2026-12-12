@@ -32,3 +32,18 @@ Script: `span_scenarios_w10s3.py`; saved to `tables/span_scenarios_w10s3.csv`.
 | *ICAO Code D ($b = 52\text{ m}$, extrap.)* | *`16.9`* | *`52.00`* | *`20.71`* | *`22,398.2`* | *`103,866.1`* | *`16,468.1`* | *`-9.02%`* |
 
 - **Scenario takeaway:** Under an ICAO Code C gate limit ($b < 36\text{ m}$), fixed-wing span caps aspect ratio at $AR \le 8.1$, increasing fuel burn by `+6.37%` relative to `AR = 10` (`+14.06%` relative to `AR = 14`). Under Code D ($b < 52\text{ m}$), the span cap (`AR <= 16.9`) does not bind inside our `AR = 8–14` domain, saving `6.74%` fuel relative to `AR = 10`. *(The `AR = 16.9` row is italicized because it extrapolates beyond the `AR = 8–14` structural dataset.)*
+
+---
+
+## Session 4 – Monte Carlo Uncertainty (`n = 1,500`, `sigma_fit = 0.0129`, `seed = 42`)
+Script: `monte_carlo_w10s4.py`; figure: `figures/monte_carlo_mission.png` (`126.5 KB`).
+Sampled uniformly over `CD0 ∈ [0.018, 0.024]`, `e ∈ [0.78, 0.88]`, `cT ∈ [1.4e-4, 1.7e-4] s⁻¹` and normally over explicit mass-law relative error $\varepsilon \sim \mathcal{N}(0,\; 0.0129^2)$ (measured from the 50-design hold-out residuals).
+
+| Metric | Median | 5–95% band | Interpretation |
+| --- | --- | --- | --- |
+| **In-domain `AR_opt` (`AR ∈ [8, 14]`)** | **`14.00`** | **`[14.00, 14.00]`** | Every Monte Carlo draw lowers fuel all the way to the upper bound `AR = 14.0` (allowed under Code D). |
+| Fuel burn at `AR = 10` [kg] | `17,962.9` | `[15,653.8, 20,675.9]` | Uncertainty driven mainly by `cT`, `CD0`, and `e` ranges. |
+| Fuel burn at `AR = 14` [kg] | `16,740.2` | `[14,561.1, 19,335.5]` | Consistently lower than `AR = 10` across all draws. |
+| Fuel saving (`AR = 14` vs `AR = 10`) | **`6.78%`** | **`[6.13%, 7.46%]`** | Tightly constrained relative benefit despite aerodynamic uncertainty. |
+| Fuel saving (`AR = 14` vs Code C `8.1`) | **`12.38%`** | **`[11.27%, 13.57%]`** | Penalty of a `36 m` Code C gate cap vs `AR = 14`. |
+| *Exploratory `AR_opt` (`AR ∈ [8, 30]`, extrap.)* | *`23.20`* | *`[22.60, 23.80]`* | *Far outside `AR = 8–14` structural fit and `52 m` Code D span cap (`AR = 16.9`); static model omits aeroelastic/flutter penalties.* |
