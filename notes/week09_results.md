@@ -53,3 +53,21 @@ Script: `fit_pysr_w9s4.py` (`pysr 2.7.3` / `SymbolicRegression.jl 2.7.2`, `niter
 | **`f_min`** | $\ln(f_{\min}) = -\ln(AR) + \ln(TR)\,(\ln(TR) - \ln(t/c))$ | `7` | `0.631`, `12.5%` | `0.243`, `12.3%` |
 
 - **Takeaway:** PySR installed and converged without error. Because a full 3-variable affine log-linear combination needs complexity `13`, the `maxsize = 10` cap keeps `mass` simpler (`complexity = 7`, `5.1%` MAPE) than the 3-parameter power law (`1.1%` MAPE), so the Tier-1 power law remains preferred for `mass`. Meanwhile, PySR yields ultra-compact formulas for $N^*$ ($84.5 / AR$, `complexity = 3`, improving `AR > 12` extrapolation MAPE to `9.1%`) and $f_{\min}$ (`R² = 0.631` hold-out, `R² = 0.243` extrapolation).
+
+---
+
+## Session 5 – Minimum-Gauge Regime Figure & Validity Ranges (`AR > 12` Extrapolation)
+Figure: `figures/regime_fmin.png` (`plot_regime_w9s5.py`, `n_stations = 100`, `KAPPA = 2.6`).
+
+| Minimum gauge (`n_min`) | Sample size | Observed `f_min` range (median) | Share `< 5%` | `f_min` $AR$ exponent |
+| --- | --- | --- | --- | --- |
+| `4` plies (`0.72 mm`) | `50` | `0.74%–2.96%` (`1.47%`) | `100.0%` | `-1.319` |
+| `8` plies (`1.45 mm`, baseline) | `250` | `1.99%–8.93%` (`3.19%`) | `91.6%` | `-1.267` |
+| `12` plies (`2.17 mm`) | `50` | `3.89%–8.98%` (`5.81%`) | `32.0%` | `-0.952` |
+
+### Validity Ranges & Extrapolation Summary (`AR > 12` Test)
+| Target / Model | Recommended model | Interpolation range (`R²`, MAPE) | Extrapolation `AR > 12` (`R²`, MAPE) | Validity & usage rule (Appendix C) |
+| --- | --- | --- | --- | --- |
+| **`mass` [kg]** | Tier-1 Power Law ($350.2\, AR^{1.034} TR^{0.335} (t/c)^{-0.635}$) | `AR 8–14`, `TR 0.3–0.6`, `t/c 0.10–0.14` (`0.995`, `1.1%`) | Trained `AR 8–12`, tested `12–14` (**`0.929`, `1.9%`**) | **Valid across `AR 8–14`** (within this ROM, $S = 160\text{ m}^2$, `50/40/10` mix, $\kappa = 2.6$). Do **not** extrapolate RF beyond training `AR` (`R² = -0.442`). |
+| **`N_star`** | PySR (`84.5 / AR`) or Power Law | `AR 8–14` (`0.520–0.582`, `11.2–12.9%`) | `AR 12–14` (`0.005`, `9.1%` PySR; `-0.594`, `10.8%` PL) | **Trend-only (`a < 0`)** — not a point predictor; optimum is flat/multi-modal across `6–17` stringers. |
+| **`f_min`** | PySR (`-ln AR + ln TR(ln TR - ln tc)`) or Power Law | `AR 8–14` (`0.625–0.631`, `12.5–13.6%`) | `AR 12–14` (`0.243`, `12.3%` PySR; `-0.005`, `12.9%` PL) | **Trend-only (`a < 0`)** — model-dependent pre-zoning area share (`2–9%` at `8` plies); use `regime_fmin.png` to show gauge sensitivity. |
