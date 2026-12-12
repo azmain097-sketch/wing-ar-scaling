@@ -32,6 +32,15 @@ def fuel_fraction(R, V, cT, LD):
     return 1.0 - np.exp(-R * cT / (V * LD))
 
 
+MTOW_REF = 6000.0 * 160.0 / G  # 97,859 kg structural reference MTOW (WS = 6000 N/m^2)
+
+
+def explicit_mass_law(AR, mtow_kg, TR=0.6, tc=0.12):
+    """Fitted Tier-1 power law from fit_equations.py scaled linearly with MTOW / MTOW_REF."""
+    m_ref = 350.23 * (AR ** 1.0337) * (TR ** 0.3348) * (tc ** -0.6353)
+    return m_ref * (mtow_kg / MTOW_REF)
+
+
 def fuel_burn(AR, CD0, e, cT, mass_law, eps=0.0, P=PARAMS):
     """Close MTOW by damped fixed-point iteration (Option B: S fixed). Returns (fuel_kg, MTOW_kg)."""
     mtow = 98000.0
