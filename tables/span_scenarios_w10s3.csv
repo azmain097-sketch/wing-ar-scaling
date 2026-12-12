@@ -1,0 +1,5 @@
+scenario,AR_opt,span_m,LD,m_wing_kg,MTOW_kg,fuel_kg,note,fuel_vs_AR10_pct
+Reference AR=10 baseline,10.0,40.0,16.93,11911.2,95012.6,18101.4,In-domain anchor,0.0
+ICAO Code C (b < 36 m),8.1,36.0,15.57,9447.6,93702.3,19254.5,Span cap AR_max = 8.10,6.37
+"ICAO Code D (b < 52 m, in-domain)",14.0,47.33,19.25,17671.6,99552.0,16880.6,Unconstrained in AR 8-14 (b=47.3 m < 52 m),-6.74
+ICAO Code D (b = 52 m extrap.),16.9,52.0,20.71,22398.2,103866.1,16468.1,Extrapolated beyond AR=14 fit range,-9.02
